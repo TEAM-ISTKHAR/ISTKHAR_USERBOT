@@ -1,18 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="345" viewBox="0 0 1200 345" role="img" aria-labelledby="title desc">
   <title id="title">ISTKHAR USERBOT</title>
-  <desc id="desc">Dark navy banner with cyan and violet accents for Team Istkhar's personal Telegram userbot.</desc>
+  <desc id="desc">Animated navy banner with rolling ocean waves, a cyan and violet neon shimmer, and a blinking robot.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#071326"/><stop offset="1" stop-color="#100b26"/></linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
-    <radialGradient id="glow"><stop stop-color="#164e63" stop-opacity=".7"/><stop offset="1" stop-color="#164e63" stop-opacity="0"/></radialGradient>
-    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#7dd3fc" stroke-opacity=".07"/></pattern>
+    <clipPath id="rounded"><rect x="1" y="1" width="1198" height="343" rx="23"/></clipPath>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#071326"/><stop offset="1" stop-color="#100b26"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#22d3ee">
+        <animate attributeName="stop-color" values="#22d3ee;#67e8f9;#22d3ee" dur="5s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="1" stop-color="#a78bfa">
+        <animate attributeName="stop-color" values="#a78bfa;#818cf8;#a78bfa" dur="5s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#164e63" stop-opacity=".7"/><stop offset="1" stop-color="#164e63" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="seaBack" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#1593b8" stop-opacity=".27"/><stop offset="1" stop-color="#0a314f" stop-opacity=".13"/>
+    </linearGradient>
+    <linearGradient id="seaFront" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#145ea8" stop-opacity=".35"/><stop offset="1" stop-color="#071326" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="foam" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#32d9ef" stop-opacity=".15"/>
+      <stop offset=".42" stop-color="#67e8f9" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#9e85ff" stop-opacity=".25"/>
+    </linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#7dd3fc" stroke-opacity=".07"/>
+    </pattern>
   </defs>
   <rect x="1" y="1" width="1198" height="343" rx="23" fill="url(#bg)" stroke="#334155" stroke-width="2"/>
-  <rect x="1" y="1" width="1198" height="343" rx="23" fill="url(#grid)"/>
-  <ellipse cx="1010" cy="170" rx="240" ry="220" fill="url(#glow)"/>
-  <path d="M0 2H1200" stroke="url(#accent)" stroke-width="4"/>
+  <g clip-path="url(#rounded)">
+    <rect x="1" y="1" width="1198" height="343" fill="url(#grid)"/>
+    <ellipse cx="1010" cy="170" rx="240" ry="220" fill="url(#glow)">
+      <animate attributeName="opacity" values=".65;1;.65" dur="6s" repeatCount="indefinite"/>
+    </ellipse>
+    <!-- Three seamless waves travel at different speeds, like rolling seawater. -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-400 0" dur="9s" repeatCount="indefinite"/>
+      <path d="M-400 258 Q-300 214 -200 258 T0 258 T200 258 T400 258 T600 258 T800 258 T1000 258 T1200 258 T1400 258 T1600 258 L1600 360 H-400Z" fill="url(#seaBack)"/>
+      <path d="M-400 258 Q-300 214 -200 258 T0 258 T200 258 T400 258 T600 258 T800 258 T1000 258 T1200 258 T1400 258 T1600 258" fill="none" stroke="#23c5dc" stroke-width="2" stroke-opacity=".42"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" from="-400 0" to="0 0" dur="12s" repeatCount="indefinite"/>
+      <path d="M-400 287 Q-300 319 -200 287 T0 287 T200 287 T400 287 T600 287 T800 287 T1000 287 T1200 287 T1400 287 T1600 287 L1600 360 H-400Z" fill="#35276d" opacity=".25"/>
+      <path d="M-400 287 Q-300 319 -200 287 T0 287 T200 287 T400 287 T600 287 T800 287 T1000 287 T1200 287 T1400 287 T1600 287" fill="none" stroke="#a78bfa" stroke-width="2" stroke-opacity=".35"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-400 0" dur="6s" repeatCount="indefinite"/>
+      <path d="M-400 315 Q-300 288 -200 315 T0 315 T200 315 T400 315 T600 315 T800 315 T1000 315 T1200 315 T1400 315 T1600 315 L1600 360 H-400Z" fill="url(#seaFront)"/>
+      <path d="M-400 315 Q-300 288 -200 315 T0 315 T200 315 T400 315 T600 315 T800 315 T1000 315 T1200 315 T1400 315 T1600 315" fill="none" stroke="url(#foam)" stroke-width="3"/>
+    </g>
+    <path d="M0 2H1200" stroke="url(#accent)" stroke-width="4">
+      <animate attributeName="opacity" values=".55;1;.55" dur="4s" repeatCount="indefinite"/>
+    </path>
+  </g>
   <g transform="translate(72 57)" fill="none" stroke="#22d3ee" stroke-width="4">
-    <circle cx="16" cy="16" r="15" stroke-opacity=".7"/>
+    <circle cx="16" cy="16" r="15" stroke-opacity=".7">
+      <animate attributeName="stroke-opacity" values=".5;1;.5" dur="4s" repeatCount="indefinite"/>
+    </circle>
     <path d="M9 17l5 5 10-12" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <text x="120" y="80" fill="#7dd3fc" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" letter-spacing="4">TEAM ISTKHAR</text>
@@ -29,13 +78,24 @@
   </g>
   <g transform="translate(964 170)">
     <circle r="111" fill="#08182c" stroke="#18324b" stroke-width="2"/>
-    <circle r="95" fill="none" stroke="#6455a0" stroke-width="2" stroke-dasharray="8 10"/>
+    <circle r="95" fill="none" stroke="#6455a0" stroke-width="2" stroke-dasharray="8 10">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="22s" repeatCount="indefinite"/>
+    </circle>
     <path d="M0-92v26" stroke="#22d3ee" stroke-width="7" stroke-linecap="round"/>
+    <circle cy="-98" r="16" fill="#67e8f9" opacity=".16">
+      <animate attributeName="r" values="12;18;12" dur="3.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".25;.08;.25" dur="3.6s" repeatCount="indefinite"/>
+    </circle>
     <circle cy="-98" r="9" fill="#67e8f9"/>
     <rect x="-76" y="-55" width="152" height="116" rx="40" fill="#102a42" stroke="url(#accent)" stroke-width="5"/>
     <rect x="-57" y="-32" width="114" height="61" rx="23" fill="#071326"/>
-    <circle cx="-29" cy="-3" r="10" fill="#67e8f9"/>
-    <circle cx="29" cy="-3" r="10" fill="#67e8f9"/>
+    <!-- A single soft blink per cycle, not rapid flashing. -->
+    <ellipse cx="-29" cy="-3" rx="10" ry="10" fill="#67e8f9">
+      <animate attributeName="ry" values="10;10;1.4;10;10" keyTimes="0;.80;.825;.86;1" dur="5.8s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="29" cy="-3" rx="10" ry="10" fill="#67e8f9">
+      <animate attributeName="ry" values="10;10;1.4;10;10" keyTimes="0;.80;.825;.86;1" dur="5.8s" repeatCount="indefinite"/>
+    </ellipse>
     <path d="M-18 41H18" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/>
   </g>
 </svg>
