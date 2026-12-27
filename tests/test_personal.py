@@ -5,7 +5,7 @@ import os
 import sys
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import patch, AsyncMock
 
 os.environ.update(
     API_ID="12345",
@@ -68,6 +68,67 @@ class PersonalTests(unittest.TestCase):
         self.assertEqual(translation_arguments(SimpleNamespace(command=["tr", "hi", "Hello", "world"], reply_to_message=None)), ("hi", "google", "Hello world"))
         self.assertEqual(translation_arguments(SimpleNamespace(command=["tr", "hi"], reply_to_message=SimpleNamespace(text=None, caption="Caption"))), ("hi", "google", "Caption"))
         self.assertIsNone(translation_arguments(SimpleNamespace(command=["tr"], reply_to_message=None)))
+
+
+    def test_clickable_help_navigation(self):
+        from ISTKHAR.helper.help_menu import home, render_menu
+        sample = {
+            "profile": {"setname": "Set your name"},
+            "translate": {".tr": "Translate <text>"},
+            "text": {f".test{i}": f"Description {i}" for i in range(12)},
+        }
+        text, home_markup = home(sample)
+        self.assertIn("Available Modules", text)
+        buttons = [b for row in home_markup.inline_keyboard for b in row]
+        self.assertIn("hp:cat:profile", [b.callback_data for b in buttons])
+        text, markup = render_menu(sample, "hp:cat:profile")
+        self.assertIn("1 commands", text)
+        self.assertEqual(markup.inline_keyboard[0][0].callback_data, "hp:cmd:profile:0")
+        text, markup = render_menu(sample, "hp:cmd:translate:0")
+        self.assertIn("<code>.tr</code>", text)
+        self.assertIn("&lt;text&gt;", text)
+        text, markup = render_menu(sample, "hp:mod:text:1")
+        callbacks = [b.callback_data for row in markup.inline_keyboard for b in row]
+        self.assertIn("hp:cmd:text:11", callbacks)
+        self.assertNotIn("hp:cmd:text:0", callbacks)
+        self.assertTrue(all(len(cb.encode()) <= 64 for cb in callbacks))
+        text, markup = render_menu(sample, "hp:cmd:text:99999")
+        self.assertIn("12 commands", text)
+        text, _ = render_menu(sample, "hp:cat:pm")
+        self.assertIn("MONGO_URL", text)
+        text, _ = render_menu(sample, "hp:close")
+        self.assertIn("closed", text)
+
+    def test_visitor_callback_is_read_only(self):
+        from ISTKHAR.plugins.bot.bot import help_panel_callback
+        visitor = SimpleNamespace(
+            data="hp:home", inline_message_id="dummy-inline-id",
+            message=None, from_user=SimpleNamespace(id=987654),
+            answer=AsyncMock(),
+        )
+        fake_client = SimpleNamespace(edit_inline_text=AsyncMock())
+        # Pyrogram's callback interacts only with the UI, not a personal account.
+        asyncio.get_event_loop().run_until_complete(help_panel_callback(fake_client, visitor))
+        fake_client.edit_inline_text.assert_awaited_once()
+        visitor.answer.assert_awaited_once()
+
+    def test_all_registered_help_modules_are_reachable(self):
+        from ISTKHAR.helper.help_menu import CATEGORIES, home, render_menu, _category_for
+        for spec in PERSONAL_PLUGINS + DATABASE_PLUGINS:
+            importlib.import_module("ISTKHAR.plugins." + spec.split()[0])
+        clean_help(CMD_HELP)
+        for module, commands in CMD_HELP.items():
+            if not commands:
+                continue
+            with self.subTest(module=module):
+                text, markup = render_menu(CMD_HELP, f"hp:mod:{module}:0")
+                for row in markup.inline_keyboard:
+                    for button in row:
+                        self.assertLessEqual(len(button.callback_data.encode()), 64)
+                for i in range(len(commands)):
+                    text, markup = render_menu(CMD_HELP, f"hp:cmd:{module}:{i}")
+                    self.assertIn("<b>Usage:</b>", text)
+                    self.assertIn("⌂ Home", [b.text for row in markup.inline_keyboard for b in row])
 
     def test_companion_imports(self):
         # Register UI handlers without connecting. Their registration tasks are local.

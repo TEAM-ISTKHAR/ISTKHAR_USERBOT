@@ -21,6 +21,8 @@ from pyrogram.types import (
 from ISTKHAR import CMD_HELP, StartTime, app
 from ISTKHAR.helper.data import Data
 from ISTKHAR.helper.inline import inline_wrapper, paginate_help
+from ISTKHAR.helper.help_menu import render_menu, help_action
+from ISTKHAR.personal_plugins import clean_help
 
 async def get_readable_time(seconds: int) -> str:
     count = 0
@@ -69,24 +71,25 @@ async def alive_function(message: Message, answers):
                 msg, parse_mode=ParseMode.HTML, disable_web_page_preview=True
             ),
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("──「 𝗦𝗔𝗧𝗬𝗔-𝗕𝗔𝗕𝗬 」──", callback_data="helper")]]
+                [[InlineKeyboardButton("📚 Help & Commands", callback_data="hp:home")]]
             ),
         )
     )
     return answers
 
 
-async def help_function(answers):
-    bttn = paginate_help(0, CMD_HELP, "helpme")
+async def help_function(answers, arg=""):
+    clean_help(CMD_HELP)
+    content, markup = render_menu(CMD_HELP, help_action(CMD_HELP, arg) if arg else "hp:home")
     answers.append(
         InlineQueryResultArticle(
-            title="Help Article!",
-            description="Check Command List & Help",
+            title="📚 Help & Commands",
+            description="Open the interactive Userbot command panel",
             thumb_url="https://files.catbox.moe/f932t8.jpg",
             input_message_content=InputTextMessageContent(
-                Data.text_help_menu.format(len(CMD_HELP))
+                content, parse_mode=ParseMode.HTML, disable_web_page_preview=True
             ),
-            reply_markup=InlineKeyboardMarkup(bttn),
+            reply_markup=markup,
         )
     )
     return answers
@@ -104,8 +107,9 @@ async def inline_query_handler(client: Client, query):
         elif text.split()[0] == "alive":
             answerss = await alive_function(query, answers)
             await client.answer_inline_query(query.id, results=answerss, cache_time=10)
-        elif string_given.startswith("helper"):
-            answers = await help_function(answers)
+        elif text.split()[0] == "helper":
+            arg = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
+            answers = await help_function(answers, arg)
             await client.answer_inline_query(query.id, results=answers, cache_time=0)
     except Exception as e:
         e = traceback.format_exc()

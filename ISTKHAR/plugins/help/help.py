@@ -1,122 +1,55 @@
-import asyncio
+from html import escape
 
-from prettytable import PrettyTable
 from pyrogram import Client, enums, filters
 from pyrogram.types import Message
 
 from ISTKHAR import app, CMD_HELP
-from ISTKHAR.helper.PyroHelpers import ReplyCheck
-from ISTKHAR.helper.utility import split_list
+from ISTKHAR.helper.help_menu import help_action, render_menu
+from ISTKHAR.personal_plugins import clean_help
 
 
 async def edit_or_reply(message: Message, *args, **kwargs) -> Message:
-    xyz = (
-        message.edit_text
-        if bool(message.from_user and message.from_user.is_self or message.outgoing)
-        else (message.reply_to_message or message).reply_text
-    )
-    return await xyz(*args, **kwargs)
+    action = message.edit_text if message.outgoing else message.reply_text
+    return await action(*args, **kwargs)
 
-@Client.on_message(filters.command(["help", "helpme"], ".") & filters.me)
+
+@Client.on_message(filters.command(["help", "helpme", "plugins", "modules"], ".") & filters.me)
 async def module_help(client: Client, message: Message):
-    cmd = message.command
-    help_arg = ""
-    bot_username = (await app.get_me()).username
-    if len(cmd) > 1:
-        help_arg = " ".join(cmd[1:])
-    elif not message.reply_to_message and len(cmd) == 1:
-        await message.edit("ɪsᴛᴋʜᴀʀ ᴘᴀᴘᴀ ᴄᴏᴍɪɴɢ..😈")
-        try:
-            nice = await client.get_inline_bot_results(bot=bot_username, query="helper")
-            await asyncio.gather(
-                message.delete(),
-                client.send_inline_bot_result(
-                    message.chat.id, nice.query_id, nice.results[0].id
-                ),
-            )
-        except BaseException as e:
-            print(f"{e}")
-            ac = PrettyTable()
-            ac.header = False
-            ac.title = "☺𝗜𝘀𝘁𝗸𝗵𝗮𝗿😈"
-            ac.align = "l"
-            for x in split_list(sorted(CMD_HELP.keys()), 2):
-                ac.add_row([x[0], x[1] if len(x) >= 2 else None])
-            xx = await client.send_message(
-                message.chat.id,
-                f"```{str(ac)}```\n• @II_ISTKHAR_II × @PURVI_SUPPORT •",
-                reply_to_message_id=ReplyCheck(message),
-            )
-            await xx.reply(
-                f"**Usage:** `.help broadcast` **To View Module Information**"
-            )
-            return
-
-    if help_arg:
-        if help_arg in CMD_HELP:
-            commands: dict = CMD_HELP[help_arg]
-            this_command = f"──「 **Help For {str(help_arg).upper()}** 」──\n\n"
-            for x in commands:
-                this_command += f"  •  **Command:** `.{str(x)}`\n  •  **Function:** `{str(commands[x])}`\n\n"
-            this_command += "© @ll_THUNDER_lll"
-            await edit_or_reply(
-                message, this_command, parse_mode=enums.ParseMode.MARKDOWN
-            )
-        else:
-            await edit_or_reply(
-                message,
-                f"`{help_arg}` **Not a Valid Module Name.**",
-            )
+    clean_help(CMD_HELP)
+    arg = " ".join(message.command[1:]).strip()
+    try:
+        bot_username = (await app.get_me()).username
+        if not bot_username:
+            raise RuntimeError("Companion bot has no username")
+        result = await client.get_inline_bot_results(bot=bot_username, query="helper" + (" " + arg if arg else ""))
+        if not result.results:
+            raise RuntimeError("Inline help unavailable")
+        await client.send_inline_bot_result(message.chat.id, result.query_id, result.results[0].id)
+    except Exception:
+        # Fallback still provides the requested module and an accessible /help route.
+        action = help_action(CMD_HELP, arg) if arg else "hp:home"
+        content, _ = render_menu(CMD_HELP, action)
+        if arg:
+            matching = next((k for k in CMD_HELP if k.lower() == arg.lower()), None)
+            if matching:
+                for command, description in list(CMD_HELP[matching].items())[:15]:
+                    line = f"\n\n<code>{escape(command if str(command).startswith(('.', '!', '#')) else '.' + str(command))}</code>\n{escape(str(description))}"
+                    if len(content) + len(line) > 3400:
+                        break
+                    content += line
+        content += "\n\nOpen the companion bot and send /help for clickable buttons."
+        await edit_or_reply(message, content, parse_mode=enums.ParseMode.HTML, disable_web_page_preview=True)
+        return
+    try:
+        await message.delete()
+    except Exception:
+        pass
 
 
-@Client.on_message(filters.command(["plugins", "modules"], ".") & filters.me)
-async def module_helper(client: Client, message: Message):
-    cmd = message.command
-    help_arg = ""
-    if len(cmd) > 1:
-        help_arg = " ".join(cmd[1:])
-    elif message.reply_to_message and len(cmd) == 1:
-        help_arg = message.reply_to_message.text
-    elif not message.reply_to_message and len(cmd) == 1:
-        ac = PrettyTable()
-        ac.header = False
-        ac.title = "ISTKHAR-UserBot Plugins"
-        ac.align = "l"
-        for x in split_list(sorted(CMD_HELP.keys()), 2):
-            ac.add_row([x[0], x[1] if len(x) >= 2 else None])
-        await edit_or_reply(
-            message, f"```{str(ac)}```\n• @II_ISTKHAR_II × @PURVI_SUPPORT •"
-        )
-        await message.reply(
-            f"**Usage**:`.help broadcast` **To View Module details**"
-        )
-
-    if help_arg:
-        if help_arg in CMD_HELP:
-            commands: dict = CMD_HELP[help_arg]
-            this_command = f"──「 **Help For {str(help_arg).upper()}** 」──\n\n"
-            for x in commands:
-                this_command += f"  •  **Command:** `.{str(x)}`\n  •  **Function:** `{str(commands[x])}`\n\n"
-            this_command += "© @ll_THUNDER_lll"
-            await edit_or_reply(
-                message, this_command, parse_mode=enums.ParseMode.MARKDOWN
-            )
-        else:
-            await edit_or_reply(
-                message,
-                f"`{help_arg}` **Not a Valid Module Name.**",
-            )
 
 
 def add_command_help(module_name, commands):
-    if module_name in CMD_HELP.keys():
-        command_dict = CMD_HELP[module_name]
-    else:
-        command_dict = {}
-
-    for x in commands:
-        for y in x:
-            if y is not x:
-                command_dict[x[0]] = x[1]
-
-    CMD_HELP[module_name] = command_dict
+    command_dict = CMD_HELP.setdefault(module_name, {})
+    for item in commands:
+        if len(item) >= 2:
+            command_dict[item[0]] = item[1]

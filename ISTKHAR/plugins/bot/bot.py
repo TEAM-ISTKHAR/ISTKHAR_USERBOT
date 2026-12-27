@@ -7,6 +7,9 @@ from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMa
 from ISTKHAR import CMD_HELP, app
 from ISTKHAR.helper.data import Data
 from ISTKHAR.helper.inline import cb_wrapper, paginate_help
+from ISTKHAR.helper.help_menu import home, render_menu
+from ISTKHAR.personal_plugins import clean_help
+from pyrogram.enums import ParseMode
 from ISTKHAR import ids as users
 
 @app.on_callback_query(filters.regex(r"^(helper|close|close_help|closed|make_basic_button)$"), group=1)
@@ -16,12 +19,10 @@ async def _callbacks(_, callback_query: CallbackQuery):
     query = (callback_query.data or "").lower()
     bot_me = await app.get_me()
     if query == "helper":
-        buttons = paginate_help(0, CMD_HELP, "helpme")
-        await app.edit_inline_text(
-            callback_query.inline_message_id,
-            Data.text_help_menu,
-            reply_markup=InlineKeyboardMarkup(buttons),
-        )
+        content, markup = home(CMD_HELP)
+        await app.edit_inline_text(callback_query.inline_message_id, content,
+                                   parse_mode=ParseMode.HTML, reply_markup=markup)
+        await callback_query.answer()
     elif query == "close":
         await app.edit_inline_text(callback_query.inline_message_id, "**— CLOSED**")
         return
@@ -115,3 +116,43 @@ async def on_plug_next_in_cb(_, callback_query: CallbackQuery):
         Data.text_help_menu,
         reply_markup=InlineKeyboardMarkup(buttons),
     )
+
+
+
+@app.on_message(filters.command("help") & filters.private)
+async def public_help(client, message):
+    clean_help(CMD_HELP)
+    content, markup = home(CMD_HELP)
+    await message.reply_text(content, parse_mode=ParseMode.HTML, reply_markup=markup,
+                             disable_web_page_preview=True)
+
+
+@app.on_callback_query(filters.regex(r"^hp:"))
+async def help_panel_callback(client, callback_query):
+    """All visitors can browse docs, no account action is exposed."""
+    action = callback_query.data or ""
+    if action == "hp:noop":
+        await callback_query.answer()
+        return
+    clean_help(CMD_HELP)
+    content, markup = render_menu(CMD_HELP, "hp:home" if action == "hp:open" else action)
+    try:
+        if action == "hp:open" and callback_query.message:
+            await callback_query.message.reply_text(content, parse_mode=ParseMode.HTML,
+                                                   reply_markup=markup,
+                                                   disable_web_page_preview=True)
+        elif callback_query.inline_message_id:
+            await client.edit_inline_text(callback_query.inline_message_id, content,
+                                          parse_mode=ParseMode.HTML, reply_markup=markup,
+                                          disable_web_page_preview=True)
+        elif callback_query.message:
+            await callback_query.message.edit_text(content, parse_mode=ParseMode.HTML,
+                                                   reply_markup=markup,
+                                                   disable_web_page_preview=True)
+        await callback_query.answer()
+    except Exception as exc:
+        from pyrogram.errors import MessageNotModified
+        if not isinstance(exc, MessageNotModified):
+            await callback_query.answer("Menu could not be updated. Open /help again.", show_alert=True)
+        else:
+            await callback_query.answer()

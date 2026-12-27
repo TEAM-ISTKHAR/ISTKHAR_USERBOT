@@ -57,6 +57,7 @@ def personal_plugins(database_enabled=False):
 
 def clean_help(help_map):
     """Keep help menus consistent with the explicitly registered handlers."""
+    help_map.pop("restart", None)
     lists = {
         "tag": {".admins", ".botlist"},
         "animation": {"dino", "sayang or lover", "helicopter", "hug", "wink", "love", "loveyou", "pat", "pikachu"},

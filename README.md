@@ -94,3 +94,13 @@ Use `.help` / `.modules` to see the available commands, including `.ping`,
 `.alive`, `.uptime`, account profile controls, AFK, stickers, translation,
 and permission-aware chat tools. Some external services can change or become
 unavailable independently of the bot.
+
+### Clickable help panel
+
+Use `.help`, `.helpme`, `.plugins` or `.modules` from your connected
+personal account. The companion bot also has a `/help` command and a
+**Help & Commands** button on /start. Select a category, a module and a
+command; use Back, Home and pagination to browse. Visitors can read the help
+without being given access to your Telegram account. Command buttons display
+the syntax rather than executing account actions on behalf of a visitor.
+For inline help, enable inline mode for your companion bot in BotFather.

@@ -15,6 +15,7 @@ PHONE_NUMBER_TEXT = (
 @app.on_message(filters.command("start") & filters.private)
 async def hello(client: app, message):
     buttons = [
+           [InlineKeyboardButton("📚 Help & Commands", callback_data="hp:open")],
            [
                 InlineKeyboardButton("˹ ᴏᴡɴᴇʀ ˼", url="https://t.me/ll_THUNDER_lll"),
                 InlineKeyboardButton("˹ ᴜᴘᴅᴀᴛᴇ ˼", url="https://t.me/PURVI_SUPPORT"),
