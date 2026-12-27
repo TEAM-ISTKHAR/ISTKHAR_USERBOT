@@ -1,4 +1,5 @@
 import time
+import asyncio
 from datetime import datetime
 
 import speedtest
@@ -32,18 +33,18 @@ async def speed_test(client: Client, message: Message):
        await message.delete()
     except:
        pass
-    spd = speedtest.Speedtest()
+    spd = await asyncio.to_thread(speedtest.Speedtest)
 
     new_msg = await new_msg.edit(
         f"`{new_msg.text}`\n" "`Getting best server based on ping . . .`"
     )
-    spd.get_best_server()
+    await asyncio.to_thread(spd.get_best_server)
 
     new_msg = await new_msg.edit(f"`{new_msg.text}`\n" "`Testing download speed . . .`")
-    spd.download()
+    await asyncio.to_thread(spd.download)
 
     new_msg = await new_msg.edit(f"`{new_msg.text}`\n" "`Testing upload speed . . .`")
-    spd.upload()
+    await asyncio.to_thread(spd.upload)
 
     new_msg = await new_msg.edit(
         f"`{new_msg.text}`\n" "`Getting results and preparing formatting . . .`"
@@ -79,7 +80,7 @@ async def pingme(client: Client, message: Message):
     await xx.edit("**80% ████████ ɪsᴛᴋʜᴀʀ**")
     await xx.edit("**100%██████████ᴄᴏᴍɪɴɢ**")
     end = datetime.now()
-    duration = (end - start).microseconds / 1000
+    duration = (end - start).total_seconds() * 1000
     await xx.edit(
         f"❏ **╰☞ 😈ＩＳＴＫＨＡＲ😈**\n"
         f"├• **╰☞ 𝐒ᴘᴇᴇᴅ**`%sms`\n"

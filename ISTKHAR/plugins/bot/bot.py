@@ -9,9 +9,11 @@ from ISTKHAR.helper.data import Data
 from ISTKHAR.helper.inline import cb_wrapper, paginate_help
 from ISTKHAR import ids as users
 
-@Client.on_callback_query()
+@app.on_callback_query(filters.regex(r"^(helper|close|close_help|closed|make_basic_button)$"), group=1)
 async def _callbacks(_, callback_query: CallbackQuery):
-    query = callback_query.data.lower()
+    if not callback_query.from_user or callback_query.from_user.id not in users:
+        return await callback_query.answer("Only the personal account can use this menu.", show_alert=True)
+    query = (callback_query.data or "").lower()
     bot_me = await app.get_me()
     if query == "helper":
         buttons = paginate_help(0, CMD_HELP, "helpme")
@@ -58,7 +60,9 @@ async def _callbacks(_, callback_query: CallbackQuery):
 @cb_wrapper
 async def on_plug_in_cb(_, callback_query: CallbackQuery):
     modul_name = callback_query.matches[0].group(1)
-    commands: dict = CMD_HELP[modul_name]
+    commands = CMD_HELP.get(modul_name)
+    if not commands:
+        return await callback_query.answer("Module is unavailable.", show_alert=True)
     this_command = f"──「 **Help For {str(modul_name).upper()}** 」──\n\n"
     for x in commands:
         this_command += f"  •  **Command:** `.{str(x)}`\n  •  **Function:** `{str(commands[x])}`\n\n"
@@ -89,7 +93,7 @@ async def reopen_in_cb(_, callback_query: CallbackQuery):
     )
 
 
-@app.on_callback_query(filters.regex("helpme_prev\((.+?)\)"))
+@app.on_callback_query(filters.regex(r"helpme_prev\((.+?)\)"))
 @cb_wrapper
 async def on_plug_prev_in_cb(_, callback_query: CallbackQuery):
     current_page_number = int(callback_query.matches[0].group(1))
@@ -101,7 +105,7 @@ async def on_plug_prev_in_cb(_, callback_query: CallbackQuery):
     )
 
 
-@app.on_callback_query(filters.regex("helpme_next\((.+?)\)"))
+@app.on_callback_query(filters.regex(r"helpme_next\((.+?)\)"))
 @cb_wrapper
 async def on_plug_next_in_cb(_, callback_query: CallbackQuery):
     current_page_number = int(callback_query.matches[0].group(1))

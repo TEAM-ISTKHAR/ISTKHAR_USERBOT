@@ -1,35 +1,41 @@
 {
-    "name": "𝗧𝗛𝗨𝗡𝗗𝗘𝗥 𝗨𝗦𝗘𝗥𝗕𝗢𝗧",
-    "logo": "https://files.catbox.moe/4ij9ru.jpg",
-    "description": "An first Telegram Userbot with multi Clients for Spamming or Mass.",
-    "keywords": ["pyrogram", "userbot"],
-    "repository": "https://github.com/TEAM-ISTKHAR/ISTKHAR_USERBOT",
+  "name": "𝗧𝗛𝗨𝗡𝗗𝗘𝗥 𝗨𝗦𝗘𝗥𝗕𝗢𝗧",
+  "logo": "https://files.catbox.moe/4ij9ru.jpg",
+  "description": "Personal Telegram Userbot and account utilities.",
+  "keywords": [
+    "pyrogram",
+    "userbot"
+  ],
+  "repository": "https://github.com/TEAM-ISTKHAR/ISTKHAR_USERBOT",
   "stack": "container",
-    "env": {
-        "STRING_SESSION1": {
-            "description": "fill with the Pyrogram v2 session string",
-            "required": true
-        },
-        "MONGO_URL": {
-            "description": "Fill there an mongo database from mongodb.com",
-            "required": true,
-            "value": "mongodb+srv://vivek:1234567890@cluster0.c48d8ih.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
-        },
-        "SUDO_USERS": {
-            "description": "don't Change this there /id",
-            "required": true,
-            "value": "7445883361"
-        },
-        "OWNER_ID": {
-            "description": "Fill there your I'd",
-            "required": true,
-            "value": "7445883361"
-        },
-        "BOT_TOKEN": {
-            "description": "fill with your bot token get from @BotFather on telegram",
-            "required": true,
-            "value": ""
-        }
-
+  "env": {
+    "STRING_SESSION1": {
+      "description": "fill with the Pyrogram v2 session string",
+      "required": true
+    },
+    "MONGO_URL": {
+      "description": "Fill there an mongo database from mongodb.com",
+      "required": false
+    },
+    "SUDO_USERS": {
+      "description": "don't Change this there /id",
+      "required": false
+    },
+    "OWNER_ID": {
+      "description": "Fill there your I'd",
+      "required": true
+    },
+    "BOT_TOKEN": {
+      "description": "fill with your bot token get from @BotFather on telegram",
+      "required": true
+    },
+    "API_ID": {
+      "description": "Your Telegram API ID from my.telegram.org",
+      "required": true
+    },
+    "API_HASH": {
+      "description": "Your Telegram API hash from my.telegram.org",
+      "required": true
     }
   }
+}

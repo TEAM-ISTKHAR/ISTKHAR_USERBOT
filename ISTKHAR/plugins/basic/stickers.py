@@ -37,7 +37,7 @@ async def add_text_img(image_path, text):
     stroke_width = 1
 
     if ";" in text:
-        upper_text, lower_text = text.split(";")
+        upper_text, lower_text = text.split(";", 1)
     else:
         upper_text = text
         lower_text = ""
@@ -47,19 +47,21 @@ async def add_text_img(image_path, text):
     image_width, image_height = img.size
     font = ImageFont.truetype(
         font="cache/default.ttf",
-        size=int(image_height * font_size) // 100,
+        size=max(1, int(image_height * font_size) // 100),
     )
     draw = ImageDraw.Draw(img)
 
-    char_width, char_height = font.getsize("A")
-    chars_per_line = image_width // char_width
+    left, top, right, bottom = font.getbbox("A")
+    char_width, char_height = max(1, right - left), max(1, bottom)
+    chars_per_line = max(1, image_width // char_width)
     top_lines = textwrap.wrap(upper_text, width=chars_per_line)
     bottom_lines = textwrap.wrap(lower_text, width=chars_per_line)
 
     if top_lines:
         y = 10
         for line in top_lines:
-            line_width, line_height = font.getsize(line)
+            left, top, right, bottom = font.getbbox(line)
+            line_width, line_height = right - left, max(1, bottom)
             x = (image_width - line_width) / 2
             draw.text(
                 (x, y),
@@ -74,7 +76,8 @@ async def add_text_img(image_path, text):
     if bottom_lines:
         y = image_height - char_height * len(bottom_lines) - 15
         for line in bottom_lines:
-            line_width, line_height = font.getsize(line)
+            left, top, right, bottom = font.getbbox(line)
+            line_width, line_height = right - left, max(1, bottom)
             x = (image_width - line_width) / 2
             draw.text(
                 (x, y),

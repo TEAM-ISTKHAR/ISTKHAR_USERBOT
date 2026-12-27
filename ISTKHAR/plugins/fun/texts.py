@@ -155,7 +155,7 @@ def uwu(raw_text):
 
 
 @Client.on_message(filters.command(["uwu", "uwuify"], ".") & filters.me)
-async def weebify(bot: Client, message: Message):
+async def uwu_command(bot: Client, message: Message):
     cmd = message.command
 
     raw_text = ""

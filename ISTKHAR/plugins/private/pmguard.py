@@ -2,7 +2,6 @@ from pyrogram import filters, Client
 import asyncio
 from pyrogram.types import Message 
 
-from pyrogram.methods import messages
 from ISTKHAR.database.pmpermitdb import get_approved_users, pm_guard
 import ISTKHAR.database.pmpermitdb as ISTKHAR
 from config import LOG_GROUP, PM_LOGGER
@@ -34,7 +33,13 @@ async def pmguard(client, message):
     if not arg:
         await message.edit("**Set limit to what?**")
         return
-    await ISTKHAR.set_limit(int(arg))
+    try:
+        limit = int(arg)
+        if limit < 1:
+            raise ValueError
+    except ValueError:
+        return await message.edit("Provide a positive number.")
+    await ISTKHAR.set_limit(limit)
     await message.edit(f"**Limit set to {arg}**")
 
 

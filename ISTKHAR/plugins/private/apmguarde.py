@@ -2,7 +2,6 @@ from pyrogram import filters, Client
 import asyncio
 from ISTKHAR import SUDO_USER
 from ISTKHAR.plugins.help import *
-from pyrogram.methods import messages
 from .pmguard import get_arg, denied_users
 
 import ISTKHAR.database.pmpermitdb as ISTKHAR

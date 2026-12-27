@@ -4,7 +4,7 @@ from platform import python_version
 
 from pyrogram import __version__, filters, Client
 from pyrogram.types import Message
-from config import ALIVE_PIC, ALIVE_TEXT
+from config import ALIVE_PIC, ALIVE_TEXT, REPO_URL
 from ISTKHAR import START_TIME
 from ISTKHAR import SUDO_USER
 from ISTKHAR.helper.PyroHelpers import ReplyCheck
@@ -13,13 +13,15 @@ from ISTKHAR.plugins.bot.inline import get_readable_time
 
 alive_logo = ALIVE_PIC or "https://files.catbox.moe/mampxp.jpg"
 
+uptime_at_import = str(datetime.now() - START_TIME).split(".")[0]
+
 if ALIVE_TEXT:
    txt = ALIVE_TEXT
 else:
     txt = (
         f"** ⚡️ 𝐈 𝐒 𝐓 𝐊 𝐇 𝐀 𝐑⚡️ **\n\n"
         f"❏ **𝐕ᴇʀsɪᴏɴ**: `2.1`\n"
-        f"├• **𝐔ᴘᴛɪᴍᴇ**: `{str(datetime.now() - START_TIME).split('.')[0]}`\n"
+        f"├• **𝐔ᴘᴛɪᴍᴇ**: `{uptime_at_import}`\n"
         f"├• **𝐏ʏᴛʜᴏɴ**: `{python_version()}`\n"
         f"├• **𝐏ʏʀᴏɢʀᴀᴍ**: `{__version__}`\n"
         f"├• **𝐒ᴜᴘᴘᴏʀᴛ-𝐂ʜᴀᴛ**: [˹ ᴘᴜʀᴠɪ-ᴍᴜsɪᴄ ™˼𓅂](https://t.me/PURVI_SUPPORT)\n"
@@ -37,19 +39,14 @@ async def alive(client: Client, message: Message):
     except:
        pass
     send = client.send_video if alive_logo.endswith(".mp4") else client.send_photo
-    xd = (f"{txt}")
+    current_uptime = str(datetime.now() - START_TIME).split(".")[0]
+    xd = txt if ALIVE_TEXT else txt.replace(f"`{uptime_at_import}`", f"`{current_uptime}`", 1)
     try:
-        await asyncio.gather(
-            xx.delete(),
-            send(
-                message.chat.id,
-                alive_logo,
-                caption=xd,
-                reply_to_message_id=ReplyCheck(message),
-            ),
-        )
-    except BaseException:
+        await send(message.chat.id, alive_logo, caption=xd, reply_to_message_id=ReplyCheck(message))
+    except Exception:
         await xx.edit(xd, disable_web_page_preview=True)
+    else:
+        await xx.delete()
 
 @Client.on_message(filters.command("repo", ".") & filters.me)
 async def repo(bot: Client, message: Message):
@@ -57,12 +54,12 @@ async def repo(bot: Client, message: Message):
     await asyncio.sleep(1)
     await message.edit("Fetching Source Code.....")
     await asyncio.sleep(1)
-    await message.edit("SORRY MERI JAAN REPO CHAHIYE TO DM KAR LO @ll_THUNDER_lll")
+    await message.edit(REPO_URL)
 
 
 @Client.on_message(filters.command("creator", ".") & filters.me)
 async def creator(bot: Client, message: Message):
-    await message.edit("https://gitHub.com/BABY-MUSIC")
+    await message.edit("https://github.com/TEAM-ISTKHAR")
 
 
 @Client.on_message(filters.command(["uptime", "up"], ".") & filters.me)

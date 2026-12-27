@@ -2,7 +2,7 @@ import asyncio
 from datetime import datetime
 
 import humanize
-from pyrogram import filters, Client
+from pyrogram import filters, Client, enums
 from pyrogram.types import Message
 
 from ISTKHAR.helper.PyroHelpers import GetChatID, ReplyCheck
@@ -21,12 +21,12 @@ def subtract_time(start, end):
 
 
 @Client.on_message(
-    ((filters.group & filters.mentioned) | filters.private) & ~filters.me & ~filters.service, group=3
+    ((filters.group & filters.mentioned) | filters.private) & ~filters.me & ~filters.service & ~filters.bot, group=3
 )
 async def collect_afk_messages(bot: Client, message: Message):
     if AFK:
         last_seen = subtract_time(datetime.now(), AFK_TIME)
-        is_group = True if message.chat.type in ["supergroup", "group"] else False
+        is_group = True if message.chat.type in (enums.ChatType.SUPERGROUP, enums.ChatType.GROUP) else False
         CHAT_TYPE = GROUPS if is_group else USERS
 
         if GetChatID(message) not in CHAT_TYPE:
@@ -44,35 +44,6 @@ async def collect_afk_messages(bot: Client, message: Message):
             )
             CHAT_TYPE[GetChatID(message)] = 1
             return
-        elif GetChatID(message) in CHAT_TYPE:
-            if CHAT_TYPE[GetChatID(message)] == 50:
-                text = (
-                    f"`This is an automated message\n"
-                    f"Last seen: {last_seen}\n"
-                    f"This is the 10th time I've told you I'm AFK right now..\n"
-                    f"I'll get to you when I get to you.\n"
-                    f"No more auto messages for you`"
-                )
-                await bot.send_message(
-                    chat_id=GetChatID(message),
-                    text=text,
-                    reply_to_message_id=ReplyCheck(message),
-                )
-            elif CHAT_TYPE[GetChatID(message)] > 50:
-                return
-            elif CHAT_TYPE[GetChatID(message)] % 5 == 0:
-                text = (
-                    f"`Hey I'm still not back yet.\n"
-                    f"Last seen: {last_seen}\n"
-                    f"Still busy: ```{AFK_REASON.upper()}```\n"
-                    f"Try pinging a bit later.`"
-                )
-                await bot.send_message(
-                    chat_id=GetChatID(message),
-                    text=text,
-                    reply_to_message_id=ReplyCheck(message),
-                )
-
         CHAT_TYPE[GetChatID(message)] += 1
 
 
@@ -114,24 +85,22 @@ async def afk_unset(bot: Client, message: Message):
 
     await message.delete()
 
-if AFK:
-   @Client.on_message(filters.me, group=3)
-   async def auto_afk_unset(bot: Client, message: Message):
-       global AFK, AFK_TIME, AFK_REASON, USERS, GROUPS
-
-       if AFK:
-           last_seen = subtract_time(datetime.now(), AFK_TIME).replace("ago", "").strip()
-           reply = await message.reply(
-               f"`While you were away (for {last_seen}), you received {sum(USERS.values()) + sum(GROUPS.values())} "
-               f"messages from {len(USERS) + len(GROUPS)} chats`"
-           )
-           AFK = False
-           AFK_TIME = ""
-           AFK_REASON = ""
-           USERS = {}
-           GROUPS = {}
-           await asyncio.sleep(5)
-           await reply.delete()
+@Client.on_message(filters.me, group=4)
+async def auto_afk_unset(bot: Client, message: Message):
+    global AFK, AFK_TIME, AFK_REASON, USERS, GROUPS
+    if not AFK or (message.text or "").split(" ", 1)[0].lower() in {".afk", "!afk"}:
+        return
+    last_seen = subtract_time(datetime.now(), AFK_TIME).replace("ago", "").strip()
+    count = sum(USERS.values()) + sum(GROUPS.values())
+    chats = len(USERS) + len(GROUPS)
+    AFK = False
+    AFK_TIME = ""
+    AFK_REASON = ""
+    USERS = {}
+    GROUPS = {}
+    reply = await message.reply(f"`While you were away (for {last_seen}), you received {count} messages from {chats} chats.`")
+    await asyncio.sleep(5)
+    await reply.delete()
 
 
 add_command_help(

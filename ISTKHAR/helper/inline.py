@@ -27,10 +27,8 @@ def paginate_help(page_number, loaded_modules, prefix):
         )
         for x in helpable_modules
     ]
-    pairs = list(zip(modules[::number_of_cols], modules[1::number_of_cols]))
-    if len(modules) % number_of_cols == 1:
-        pairs.append((modules[-1],))
-    max_num_pages = ceil(len(pairs) / number_of_rows)
+    pairs = [modules[i:i + number_of_cols] for i in range(0, len(modules), number_of_cols)]
+    max_num_pages = max(1, ceil(len(pairs) / number_of_rows))
     modulo_page = page_number % max_num_pages
     if len(pairs) > number_of_rows:
         pairs = pairs[

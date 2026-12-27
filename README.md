@@ -23,16 +23,16 @@
 
 
 
-<p align="center"## 𝖣𝖤𝖯𝖫𝖮𝖸 𝖳𝖮 𝖱𝖤𝖭𝖣𝖤𝖱
+## 𝖣𝖤𝖯𝖫𝖮𝖸 𝖳𝖮 𝖱𝖤𝖭𝖣𝖤𝖱
 
 [![DEPLOY TO RENDER](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/TEAM-ISTKHAR/ISTKHAR_USERBOT)
 
 ## String Session
 
-<p align="center"><a href="https://t.me/istkhar_string_sesion_bot"> <img src="https://img.shields.io/badge/String%20Session-black?style=for-the-badge&logo=replit" width="220" height="38.45"/></a></p>
+Create a Pyrogram session for your own Telegram account locally. Do not send session strings to a Telegram bot or public chat.
 
 
-![Readme Card](https://github-readme-stats.vercel.app/api/pin/?username=TEAM-ISTKHAR&repo=THUNDER_USERBOT&theme=flag-india)
+![Readme Card](https://github-readme-stats.vercel.app/api/pin/?username=TEAM-ISTKHAR&repo=ISTKHAR_USERBOT&theme=flag-india)
 
 
 <h3 align="center">
@@ -49,3 +49,48 @@
 
 
 - <b> sᴩᴇᴄɪᴀʟ ᴛʜᴀɴᴋs ᴛᴏ [𝖳HE ISTKHAR MUSIC™](https://github.com/TEAM-ISTKHAR) ғᴏʀ [𝖳HE ISTKHAR MUSIC™](https://github.com/TEAM-ISTKHAR/MUSARRAT) </b>
+
+## Personal-use update
+
+The original plugin source files remain in the repository. The runtime now
+loads a reviewed set of personal utilities rather than recursively starting
+every legacy plugin. Mass messaging/raid actions, card-data scraping, bulk
+account or group actions, and other high-risk automation are not activated.
+The companion bot never accepts session strings through a chat.
+
+### VPS (Python 3.11 or 3.12)
+
+```bash
+git clone https://github.com/TEAM-ISTKHAR/ISTKHAR_USERBOT.git
+cd ISTKHAR_USERBOT
+sudo apt-get update
+sudo apt-get install -y python3-venv python3-dev build-essential ffmpeg libmediainfo0v5 libcairo2
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+cp sample.env local.env
+nano local.env
+bash start.sh
+```
+
+Fill your own `API_ID`, `API_HASH`, `OWNER_ID`, `BOT_TOKEN` and
+`STRING_SESSION1` in the private environment file or hosting dashboard.
+`MONGO_URL` is optional; it enables MongoDB-backed PM Guard when supplied.
+Existing secondary session environment variables remain supported for your own
+accounts. Do not send or publish session strings. Rotate any live secrets that
+were ever committed to Git.
+
+### Heroku / Render
+
+Use the existing repository deploy button and fill the environment variables
+above. Container startup now uses a single health server, reading the hosting
+platform's `PORT` (default 8080); `/health` returns HTTP 200 once at least one
+personal Telegram session connects.
+
+### Personal utilities
+
+Use `.help` / `.modules` to see the available commands, including `.ping`,
+`.alive`, `.uptime`, account profile controls, AFK, stickers, translation,
+and permission-aware chat tools. Some external services can change or become
+unavailable independently of the bot.

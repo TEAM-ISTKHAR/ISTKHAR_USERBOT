@@ -1,22 +1,25 @@
 services:
   - type: web
-    plan: free
     name: ISTKHAR
-    env: python
-    buildCommand: pip install -U -r requirements.txt
-    startCommand: python3 server.py & python3 -m ISTKHAR  
- repo:
-https://github.com/TEAMPURVI/ALPHA_USERBOT    
+    runtime: docker
+    plan: free
+    repo: https://github.com/TEAM-ISTKHAR/ISTKHAR_USERBOT
     branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
     envVars:
-      - key: SUDO_USERS 
+      - key: API_ID
         sync: false
-      - key: BOT_TOKEN 
+      - key: API_HASH
         sync: false
-      - key: OWNER_ID 
+      - key: OWNER_ID
+        sync: false
+      - key: BOT_TOKEN
         sync: false
       - key: STRING_SESSION1
         sync: false
+      - key: SUDO_USERS
+        sync: false
       - key: MONGO_URL
-        sync: false    
+        sync: false
     autoDeploy: false

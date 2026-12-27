@@ -7,11 +7,9 @@ the_regex = r"^r\/([^\s\/])+"
 
 f = filters.chat([])
 
-if f:
-   @Client.on_message(f)
-   async def auto_read(bot: Client, message: Message):
-       await bot.read_history(message.chat.id)
-       message.continue_propagation()
+@Client.on_message(f & filters.incoming, group=2)
+async def auto_read(bot: Client, message: Message):
+    await bot.read_chat_history(message.chat.id)
 
 
 @Client.on_message(filters.command("autoscroll", ".") & filters.me)

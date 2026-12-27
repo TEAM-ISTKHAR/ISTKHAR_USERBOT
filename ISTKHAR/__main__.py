@@ -1,62 +1,80 @@
 import asyncio
-from pyrogram import Client, idle
-from ISTKHAR.helper import join
-from ISTKHAR import clients, app, ids
-from flask import Flask
+import logging
 import threading
-import requests
-import time
 
-# Flask app initialize kar rahe hain
-flask_app = Flask(__name__)
+from pyrogram import idle
+from config import validate
+from ISTKHAR import app, clients, ids, CMD_HELP
+from ISTKHAR.personal_plugins import clean_help
+from server import make_health_server, ready
 
-# Flask app ka ek basic route
-@flask_app.route('/')
-def home():
-    return "Flask app running on port 8000"
+log = logging.getLogger("ISTKHAR")
 
-# Flask app ko alag thread mein run karne ka function
-def run_flask():
-    flask_app.run(host="0.0.0.0", port=8000)
 
-# Keep-alive function jo regular ping bhejta rahega
-def keep_alive():
-    while True:
-        try:
-            # Apne Render app ka URL daal kar ping karein
-            requests.get("https://istkhar-userbot.onrender.com")
-        except Exception as e:
-            print(f"Ping error: {e}")
-        # Har 5 minute mein ping karein
-        time.sleep(300)
-
-# Bot ke start karne ka async function
 async def start_bot():
-    await app.start()
-    print("LOG: Founded Bot token Booting Zeus.")
-    
-    # Sabhi clients ko start kar rahe hain
-    for cli in clients:
-        try:
-            await cli.start()
-            ex = await cli.get_me()
-            await join(cli)
-            print(f"Started {ex.first_name} 🔥")
-            ids.append(ex.id)
-        except Exception as e:
-            print(f"Error: {e}")
-    
-    # Bot ko idle mode mein daal rahe hain taaki continuous run ho
-    await idle()
+    started = []
+    try:
+        # Import only the companion UI, before starting the bot.
+        from ISTKHAR.plugins.bot import start, inline, bot  # noqa: F401
+        await app.start()
+        started.append(app)
+        log.info("Companion bot connected.")
+        for cli in clients:
+            try:
+                await cli.start()
+                started.append(cli)
+                me = await cli.get_me()
+                ids.append(me.id)
+                log.info("Personal client %s connected.", cli.name)
+            except Exception as exc:
+                log.error("Personal client %s failed: %s", cli.name, type(exc).__name__)
+                if cli.is_connected and cli not in started:
+                    try:
+                        await cli.disconnect()
+                    except Exception:
+                        pass
+        if not ids:
+            raise RuntimeError("No personal session could connect. Check API credentials and session validity.")
+        clean_help(CMD_HELP)
+        ready.set()
+        log.info("Userbot ready (%s personal clients).", len(ids))
+        await idle()
+    finally:
+        ready.clear()
+        for cli in reversed(started):
+            try:
+                await cli.stop()
+            except Exception as exc:
+                log.warning("Could not stop %s: %s", cli.name, type(exc).__name__)
+        ids.clear()
 
-# Flask app ko alag thread mein start kar rahe hain
-flask_thread = threading.Thread(target=run_flask)
-flask_thread.start()
 
-# Keep-alive function ko alag thread mein start kar rahe hain
-keep_alive_thread = threading.Thread(target=keep_alive)
-keep_alive_thread.start()
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+    try:
+        validate()
+    except ValueError as exc:
+        log.error("%s", exc)
+        return 1
+    server = make_health_server()
+    thread = threading.Thread(target=server.serve_forever, name="health-server", daemon=True)
+    thread.start()
+    try:
+        # Pyrogram clients were created on this loop; avoid switching loops.
+        asyncio.get_event_loop().run_until_complete(start_bot())
+    except KeyboardInterrupt:
+        pass
+    except Exception as exc:
+        log.error("Startup failed: %s", type(exc).__name__)
+        if isinstance(exc, RuntimeError):
+            log.error("%s", exc)
+        return 1
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+    return 0
 
-# Bot ko asyncio loop ke through run kar rahe hain
-loop = asyncio.get_event_loop()
-loop.run_until_complete(start_bot())
+
+if __name__ == "__main__":
+    raise SystemExit(main())
