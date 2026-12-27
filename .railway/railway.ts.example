@@ -1,0 +1,21 @@
+// Optional example for a NEW, dedicated project.
+// The standard dashboard / GitHub deployment does not require IaC.
+// Read docs/railway.md before copying or applying this example.
+import { defineRailway, github, project, service } from "railway/iac";
+
+export default defineRailway((ctx) => {
+  const userbot = service("ISTKHAR_USERBOT", {
+    source: github("TEAM-ISTKHAR/ISTKHAR_USERBOT", { branch: "main" }),
+    build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
+    start: "bash start.sh",
+    healthcheck: "/health",
+    healthcheckTimeout: 300,
+    replicas: 1,
+  });
+
+  return project(ctx.projectName, {
+    // Never import, overwrite or delete dashboard secrets with this example.
+    variables: { managed: false },
+    resources: [userbot],
+  });
+});

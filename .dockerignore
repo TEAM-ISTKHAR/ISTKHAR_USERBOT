@@ -9,3 +9,7 @@ local.env
 .venv
 venv
 downloads
+
+assets/
+docs/
+.railway/
