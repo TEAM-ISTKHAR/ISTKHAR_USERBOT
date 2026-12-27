@@ -22,6 +22,7 @@ from ISTKHAR import CMD_HELP, StartTime, app
 from ISTKHAR.helper.data import Data
 from ISTKHAR.helper.inline import inline_wrapper, paginate_help
 from ISTKHAR.helper.help_menu import render_menu, help_action
+from ISTKHAR.helper.button_style import menu_button
 from ISTKHAR.personal_plugins import clean_help
 
 async def get_readable_time(seconds: int) -> str:
@@ -71,7 +72,7 @@ async def alive_function(message: Message, answers):
                 msg, parse_mode=ParseMode.HTML, disable_web_page_preview=True
             ),
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("📚 Help & Commands", callback_data="hp:home")]]
+                [[menu_button("Help & Commands", callback_data="hp:home")]]
             ),
         )
     )

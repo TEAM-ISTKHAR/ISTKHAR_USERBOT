@@ -99,6 +99,26 @@ class PersonalTests(unittest.TestCase):
         text, _ = render_menu(sample, "hp:close")
         self.assertIn("closed", text)
 
+    def test_styled_help_buttons(self):
+        from ISTKHAR.helper.button_style import bold_label, colored_markup
+        from ISTKHAR.helper.help_menu import CATEGORIES, home, render_menu
+        sample = {modules[0]: {"demo": "Example"} for _, modules in CATEGORIES.values()}
+        _, markup = home(sample)
+        rows = colored_markup(markup)["inline_keyboard"]
+        self.assertEqual([len(row) for row in rows], [3, 3, 3, 2])
+        self.assertEqual(rows[0][0]["text"], bold_label("Profile"))
+        self.assertEqual(rows[0][0]["style"], "success")
+        self.assertEqual(rows[-1][-1]["style"], "danger")
+        self.assertTrue(all(0 < len(button["callback_data"].encode()) <= 64
+                            for row in rows for button in row))
+        _, markup = render_menu(sample, "hp:guide")
+        self.assertEqual(markup.inline_keyboard[0][1].callback_data, "hp:setup")
+        _, markup = render_menu(sample, "hp:setup")
+        setup = colored_markup(markup)["inline_keyboard"]
+        self.assertTrue(setup[0][1]["url"].endswith("#-deployment"))
+        _, markup = render_menu(sample, "hp:mod:profile:0")
+        self.assertEqual(markup.inline_keyboard[0][0].text, ".demo")
+
     def test_visitor_callback_is_read_only(self):
         from ISTKHAR.plugins.bot.bot import help_panel_callback
         visitor = SimpleNamespace(
@@ -128,7 +148,7 @@ class PersonalTests(unittest.TestCase):
                 for i in range(len(commands)):
                     text, markup = render_menu(CMD_HELP, f"hp:cmd:{module}:{i}")
                     self.assertIn("<b>Usage:</b>", text)
-                    self.assertIn("⌂ Home", [b.text for row in markup.inline_keyboard for b in row])
+                    self.assertIn("hp:home", [b.callback_data for row in markup.inline_keyboard for b in row])
 
     def test_companion_imports(self):
         # Register UI handlers without connecting. Their registration tasks are local.

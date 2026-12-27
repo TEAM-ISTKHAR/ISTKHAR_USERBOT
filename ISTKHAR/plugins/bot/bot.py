@@ -8,6 +8,7 @@ from ISTKHAR import CMD_HELP, app
 from ISTKHAR.helper.data import Data
 from ISTKHAR.helper.inline import cb_wrapper, paginate_help
 from ISTKHAR.helper.help_menu import home, render_menu
+from ISTKHAR.helper.button_style import apply_button_colors
 from ISTKHAR.personal_plugins import clean_help
 from pyrogram.enums import ParseMode
 from ISTKHAR import ids as users
@@ -123,8 +124,9 @@ async def on_plug_next_in_cb(_, callback_query: CallbackQuery):
 async def public_help(client, message):
     clean_help(CMD_HELP)
     content, markup = home(CMD_HELP)
-    await message.reply_text(content, parse_mode=ParseMode.HTML, reply_markup=markup,
-                             disable_web_page_preview=True)
+    sent = await message.reply_text(content, parse_mode=ParseMode.HTML, reply_markup=markup,
+                                    disable_web_page_preview=True)
+    await apply_button_colors(sent, markup)
 
 
 @app.on_callback_query(filters.regex(r"^hp:"))
@@ -135,12 +137,14 @@ async def help_panel_callback(client, callback_query):
         await callback_query.answer()
         return
     clean_help(CMD_HELP)
-    content, markup = render_menu(CMD_HELP, "hp:home" if action == "hp:open" else action)
+    route = {"hp:open": "hp:home", "hp:open-guide": "hp:guide", "hp:open-setup": "hp:setup"}.get(action, action)
+    content, markup = render_menu(CMD_HELP, route)
     try:
-        if action == "hp:open" and callback_query.message:
-            await callback_query.message.reply_text(content, parse_mode=ParseMode.HTML,
-                                                   reply_markup=markup,
-                                                   disable_web_page_preview=True)
+        if callback_query.message and action in {"hp:open", "hp:open-guide", "hp:open-setup"}:
+            sent = await callback_query.message.reply_text(content, parse_mode=ParseMode.HTML,
+                                                          reply_markup=markup,
+                                                          disable_web_page_preview=True)
+            await apply_button_colors(sent, markup)
         elif callback_query.inline_message_id:
             await client.edit_inline_text(callback_query.inline_message_id, content,
                                           parse_mode=ParseMode.HTML, reply_markup=markup,
@@ -149,6 +153,7 @@ async def help_panel_callback(client, callback_query):
             await callback_query.message.edit_text(content, parse_mode=ParseMode.HTML,
                                                    reply_markup=markup,
                                                    disable_web_page_preview=True)
+            await apply_button_colors(callback_query.message, markup)
         await callback_query.answer()
     except Exception as exc:
         from pyrogram.errors import MessageNotModified
