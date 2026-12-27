@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/readme-banner.svg" width="100%" alt="ISTKHAR USERBOT — personal Telegram utilities">
+<img src="cache/readme-banner.svg" width="100%" alt="ISTKHAR USERBOT — personal Telegram utilities">
 
 <br/>
 
@@ -69,7 +69,32 @@ bash start.sh
 
 Already hosting this bot on Railway? Keep the existing service and variables, connect the main branch, and redeploy the latest commit. The Railway button opens the new-project screen; repository selection is still required.
 
-📖 [Full Railway guide, optional IaC example & troubleshooting](docs/railway.md)
+<details>
+<summary><b>Railway settings & troubleshooting</b></summary>
+
+| Setting | Value |
+|:---|:---|
+| Source | TEAM-ISTKHAR/ISTKHAR_USERBOT · main |
+| Root directory | Repository root |
+| Builder | Dockerfile |
+| Start command | `bash start.sh` |
+| Healthcheck path | `/health` |
+| Healthcheck timeout | 300 seconds |
+| Replicas | 1 |
+
+Railway supplies the port automatically; leave `PORT` unset in Railway unless you deliberately configure a target port. A public service domain is not required for Telegram connectivity.
+
+- If deployment fails, inspect the deployment logs and confirm your private variables are set.
+- Use only one service for a given personal session.
+- If inline help is unavailable, enable the companion bot's inline mode in BotFather or open its private `/help` menu.
+- PM Guard requires a reachable and authorized MongoDB connection.
+- If your existing service has a legacy builder or start-command override, use the root Dockerfile configuration instead.
+
+For the normal dashboard workflow, no additional Railway config file is needed.
+
+[Railway Dockerfile guide](https://docs.railway.com/builds/dockerfiles) · [Service variables](https://docs.railway.com/variables/reference)
+
+</details>
 
 ### Heroku installation
 
@@ -208,7 +233,7 @@ The application reads the hosting platform's `PORT` (default 8080). The `/health
 Run the offline checks after installing dependencies:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s ISTKHAR/tests -v
 ```
 
 These tests use dummy settings and do not connect to Telegram or MongoDB.

@@ -10,6 +10,5 @@ local.env
 venv
 downloads
 
-assets/
-docs/
-.railway/
+cache/readme-banner.svg
+ISTKHAR/tests/
